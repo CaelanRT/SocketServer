@@ -5,7 +5,6 @@
 
 import java.io.*;
 import java.net.*;
-import java.nio.*;
 
 public class TextServer {
     public static void main(String[] args) {
@@ -15,7 +14,7 @@ public class TextServer {
         
         try (ServerSocket server = new ServerSocket(port)) {
 
-            System.out.printf("TextServer listening on port %d...", port);
+            System.out.printf("TextServer listening on port %d...\n", port);
 
             while (shutdown) {
 
@@ -29,7 +28,9 @@ public class TextServer {
                         line = line.trim();
                         line = line.toLowerCase();
 
-                        out.printf("> %s", line);
+                        System.out.printf("> %s\n", line);
+
+                        out.println(line);
 
                         if ("goodbye".equals(line)) {
                             System.out.println("Client disconnected. Waiting for next client...");
