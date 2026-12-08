@@ -5,6 +5,7 @@
 
 import java.io.*;
 import java.net.*;
+import java.util.Scanner;
 
 public class TextServer {
     public static void main(String[] args) {
@@ -12,32 +13,35 @@ public class TextServer {
         int port = 18990;
         boolean shutdown = false;
         
-        try (ServerSocket server = new ServerSocket(port)) {
+        try (ServerSocket server = new ServerSocket(port); Scanner scanner = new Scanner(System.in)) {
 
             System.out.printf("TextServer listening on port %d...\n", port);
 
-            while (shutdown) {
+            while (!shutdown) {
 
-                try (Socket s = server.accept(); BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), "UTF_8")); PrintWriter out = new PrintWriter(s.getOutputStream(), true);) {
-                    System.out.printf("Client connected: %s", s.getInetAddress());
-                    
-                    String line;
+                try (Socket s = server.accept(); PrintWriter out = new PrintWriter(s.getOutputStream(), true);) {
+                    System.out.printf("Client connected: %s\n", s.getInetAddress());
 
-                    while ((line = in.readLine()) != null) {
+                    boolean goodbye = false;
 
-                        line = line.trim();
-                        line = line.toLowerCase();
+                    while (!goodbye) {
+                        // read user input
+                        System.out.printf(">");
+                        String input = scanner.nextLine();
 
-                        System.out.printf("> %s\n", line);
+                        input = input.trim();
+                        input = input.toLowerCase();
 
-                        out.println(line);
+                        // send to client
+                        out.println(input);
 
-                        if ("goodbye".equals(line)) {
+                        // check if goodbye
+                        if ("goodbye".equals(input)) {
+                            goodbye = true;
                             System.out.println("Client disconnected. Waiting for next client...");
-                            break;
-                        } else if ("shutdown".equals(line)) {
+                        } else if ("shutdown".equals(input)) {
+                            goodbye = true;
                             shutdown = true;
-                            break;
                         }
                     }
                     

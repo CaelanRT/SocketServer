@@ -6,10 +6,9 @@
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.util.Scanner;
+import java.net.SocketTimeoutException;
 
 public class TextClient {
     public static void main(String[] args) {
@@ -18,20 +17,18 @@ public class TextClient {
   
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress("localhost", 18990), 3_000);
-            s.setSoTimeout(5_000);
+            //s.setSoTimeout(5_000);
 
-            try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), "UTF_8")); PrintWriter out = new PrintWriter(s.getOutputStream(), true); Scanner scanner = new Scanner(System.in)) {
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), "UTF-8"));) {
 
-                while (shutdown) {
-                    System.out.printf(">");
-                    String input = scanner.nextLine();
+                System.out.printf("Connected to server %s\n", s.getInetAddress());
 
-                    out.println(input);
+                while (!shutdown) {
 
                     String line;
 
                     while ((line = in.readLine()) != null) {
-                        System.out.printf("Server: %s", line);
+                        System.out.printf("Server: %s\n", line);
 
                         if ("goodbye".equals(line) || "shutdown".equals(line)) {
                         shutdown = true;
@@ -44,6 +41,8 @@ public class TextClient {
 
             }
 
+        } catch (SocketTimeoutException e) {
+            System.out.printf("Error: %s\n", e.getMessage());
         } catch (IOException e) {
             e.printStackTrace();
         }
