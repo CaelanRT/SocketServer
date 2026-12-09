@@ -17,7 +17,6 @@ public class TextClient {
   
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress("localhost", 18990), 3_000);
-            //s.setSoTimeout(5_000);
 
             try (BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), "UTF-8"));) {
 
@@ -31,10 +30,11 @@ public class TextClient {
                         System.out.printf("Server: %s\n", line);
 
                         if ("goodbye".equals(line) || "shutdown".equals(line)) {
-                        shutdown = true;
                         break;
                     }
                     }
+
+                    shutdown = true;
 
                     
                 }

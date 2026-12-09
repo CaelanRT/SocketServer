@@ -35,6 +35,11 @@ public class TextServer {
                         // send to client
                         out.println(input);
 
+                        if (out.checkError()) {
+                            goodbye = true;
+                            System.out.println("Client disconnected. Waiting for next client...");
+                        }
+
                         // check if goodbye
                         if ("goodbye".equals(input)) {
                             goodbye = true;
